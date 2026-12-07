@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
+
 #if REACTIVE_SHIM
 namespace CP.Collections.Reactive;
 #else
@@ -10,6 +12,7 @@ namespace CP.Collections;
 
 /// <summary>Represents an invalid PLC variable lookup.</summary>
 [Serializable]
+[DebuggerDisplay("{Message,nq}")]
 public class InvalidVariableException : Exception
 {
     /// <summary>Stores the invalid variable name.</summary>

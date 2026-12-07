@@ -4,6 +4,8 @@
 
 using System.Collections;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Threading;
 
 #if REACTIVE_SHIM
 namespace CP.Collections.Reactive;
@@ -13,6 +15,7 @@ namespace CP.Collections;
 
 /// <summary>Represents a reactive collection of key/value pairs keyed by their string representation.</summary>
 [Serializable]
+[DebuggerDisplay("Count = {Count}, IsDisposed = {IsDisposed}")]
 public class HashTable : IObservable<(string key, object? value)>, IDisposable, ICollection
 {
     /// <summary>Stores current table values by key.</summary>
@@ -24,8 +27,8 @@ public class HashTable : IObservable<(string key, object? value)>, IDisposable, 
     /// <summary>Schedules source and public clear operations.</summary>
     private readonly ISequencer _scheduler;
 
-    /// <summary>Tracks whether managed resources have been released.</summary>
-    private bool _disposed;
+    /// <summary>Tracks whether disposal has started.</summary>
+    private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="HashTable"/> class.</summary>
     public HashTable()
@@ -171,15 +174,18 @@ public class HashTable : IObservable<(string key, object? value)>, IDisposable, 
     /// <summary>Subscribes the specified observer.</summary>
     /// <param name="observer">The observer.</param>
     /// <returns>A disposable subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IDisposable Subscribe(IObserver<(string key, object? value)> observer) => Subject.Subscribe(observer);
 
     /// <summary>Copies the elements of the collection to an array, starting at a particular array index.</summary>
     /// <param name="array">The one-dimensional array that is the destination of the elements copied from collection.</param>
     /// <param name="index">The zero-based index in array at which copying begins.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CopyTo(Array array, int index) => ((ICollection)_dictionary).CopyTo(array, index);
 
     /// <summary>Returns an enumerator that iterates through the collection.</summary>
     /// <returns>An enumerator for the collection.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerator GetEnumerator() => _dictionary.GetEnumerator();
 
     /// <summary>Determines whether the dictionary contains the specified key.</summary>
@@ -188,6 +194,7 @@ public class HashTable : IObservable<(string key, object? value)>, IDisposable, 
     public bool ContainsKey(object key) => key is not null && _dictionary.ContainsKey(key.ToString()!);
 
     /// <summary>Clears the backing dictionary synchronously for derived types that rebuild their value map.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void ClearBaseValues() => _dictionary.Clear();
 
     /// <summary>Gets a value directly from the backing dictionary.</summary>
@@ -217,18 +224,24 @@ public class HashTable : IObservable<(string key, object? value)>, IDisposable, 
     /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _subscription.Dispose();
-            Subject.Dispose();
+            return;
         }
 
-        _disposed = true;
+        try
+        {
+            _subscription.Dispose();
+        }
+        finally
+        {
+            Subject.Dispose();
+        }
     }
 
     /// <summary>Adds a key/value pair to the dictionary and notifies observers.</summary>
@@ -261,6 +274,7 @@ public class HashTable : IObservable<(string key, object? value)>, IDisposable, 
         }
 
         /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void OnError(Exception error) => Trace.TraceWarning(error.ToString());
 
 #if REACTIVE_SHIM

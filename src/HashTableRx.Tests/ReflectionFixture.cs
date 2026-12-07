@@ -69,10 +69,7 @@ internal static class ReflectionFixture
     /// <param name="instance">The runtime structure containing values written by the table.</param>
     /// <returns>A typed fixture containing the current structure values.</returns>
     internal static T Read<T>(object instance)
-        where T : class, new()
-    {
-        return (T)Read(instance, typeof(T));
-    }
+        where T : class, new() => (T)Read(instance, typeof(T));
 
     /// <summary>Replaces a runtime member to exercise missing or null nested-member guards.</summary>
     /// <param name="instance">The runtime structure.</param>
@@ -137,6 +134,7 @@ internal static class ReflectionFixture
     /// <summary>Identifies templates containing members that must become public fields.</summary>
     /// <param name="type">The fixture template type.</param>
     /// <returns>true when the fixture requires runtime fields; otherwise, false.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static bool HasFields(Type type) => Array.Exists(type.GetProperties(), static property => IsField(property.Name));
 
     /// <summary>Identifies the explicit field-member naming convention of reflection fixtures.</summary>

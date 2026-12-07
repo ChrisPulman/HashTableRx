@@ -10,5 +10,6 @@ internal sealed class ThrowingObservable<T> : IObservable<T>
     /// <summary>Provides subscribe behavior.</summary>
     /// <param name = "observer">The observer input.</param>
     /// <returns>The requested test value.</returns>
+    /// <exception cref="InvalidOperationException">Always thrown to simulate subscription failure.</exception>
     public IDisposable Subscribe(IObserver<T> observer) => throw new InvalidOperationException("Subscription failed.");
 }

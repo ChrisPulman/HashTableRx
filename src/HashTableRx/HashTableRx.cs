@@ -3,8 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
 
 #if REACTIVE_SHIM
@@ -15,6 +17,7 @@ namespace CP.Collections;
 
 /// <summary>Provides change notification and dotted-path access over values reflected from structured objects.</summary>
 [Serializable]
+[DebuggerDisplay("Count = {Count}, UseUpperCase = {UseUpperCase}")]
 public class HashTableRx : HashTable, IHashTableRx
 {
     /// <summary>Stores the reflected structure data object in <see cref="Tag"/>.</summary>
@@ -89,11 +92,13 @@ public class HashTableRx : HashTable, IHashTableRx
     /// <summary>Adds an element with the specified key and value into the <see cref="HashTable"/>.</summary>
     /// <param name="key">The key of the element to add.</param>
     /// <param name="value">The value of the element to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public new void Add(object key, object? value) => base.Add(key, value);
 
     /// <summary>Adds a nested hash table with the specified key into the <see cref="HashTable"/>.</summary>
     /// <param name="key">The key of the element to add.</param>
     /// <param name="value">The nested table to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(object key, HashTableRx value) => base.Add(key, value);
 
     /// <summary>Determines whether this table contains the key, optionally searching nested tables.</summary>
@@ -120,6 +125,12 @@ public class HashTableRx : HashTable, IHashTableRx
         Tag[PropertyInfoKey] = type.GetProperties();
         LoadObject(value, type, this, null);
     }
+
+    /// <summary>Determines whether an exception is an expected reflection access failure.</summary>
+    /// <param name="ex">The exception to inspect.</param>
+    /// <returns><c>true</c> when the exception is an expected reflection failure; otherwise, <c>false</c>.</returns>
+    internal static bool IsExpectedReflectionException(Exception ex) =>
+        ex is ArgumentException or InvalidOperationException or MethodAccessException or NotSupportedException or TargetException or TargetInvocationException;
 
     /// <summary>Applies all stored table values to an object instance.</summary>
     /// <param name="target">The object to update.</param>
@@ -247,12 +258,6 @@ public class HashTableRx : HashTable, IHashTableRx
             return null;
         }
     }
-
-    /// <summary>Determines whether an exception is an expected reflection access failure.</summary>
-    /// <param name="ex">The exception to inspect.</param>
-    /// <returns><c>true</c> when the exception is an expected reflection failure; otherwise, <c>false</c>.</returns>
-    private static bool IsExpectedReflectionException(Exception ex) =>
-        ex is ArgumentException or InvalidOperationException or MethodAccessException or NotSupportedException or TargetException or TargetInvocationException;
 
     /// <summary>Sets a reflected field value.</summary>
     /// <param name="target">The object that owns the field.</param>
@@ -574,8 +579,6 @@ public class HashTableRx : HashTable, IHashTableRx
 
     /// <summary>Publishes a property changing event.</summary>
     /// <param name="fullName">The changing value path.</param>
-    private void ValueChanging(string fullName)
-    {
-        PropertyChanging?.Invoke(this, new(fullName));
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ValueChanging(string fullName) => PropertyChanging?.Invoke(this, new(fullName));
 }

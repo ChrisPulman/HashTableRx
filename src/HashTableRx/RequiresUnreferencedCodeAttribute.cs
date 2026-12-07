@@ -10,7 +10,7 @@ namespace System.Diagnostics.CodeAnalysis;
 internal sealed class RequiresUnreferencedCodeAttribute(string message) : Attribute
 {
     /// <summary>Gets the diagnostic message.</summary>
-    internal string Message { get; } = message;
+    public string Message { get; } = message;
 
     /// <summary>Gets or sets the optional documentation URL.</summary>
     internal string? Url { get; set; }

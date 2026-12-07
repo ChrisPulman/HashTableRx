@@ -54,6 +54,7 @@ internal sealed class ManualObservable<T> : IObservable<T>
     private sealed class Subscription(List<IObserver<T>> observers, IObserver<T> observer) : IDisposable
     {
         /// <summary>Provides dispose behavior.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public void Dispose() => observers.Remove(observer);
     }
 }

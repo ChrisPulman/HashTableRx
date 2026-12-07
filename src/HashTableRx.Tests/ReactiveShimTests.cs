@@ -23,10 +23,7 @@ public class ReactiveShimTests
     public async Task ReactiveShimCompilesUnderReactiveNamespaceAndSharesStructureApi()
     {
         using var table = new HashTableRx(false);
-        var model = new ReactiveShimRoot
-        {
-            Value = InitialPropertyValue
-        };
+        var model = new ReactiveShimRoot { Value = InitialPropertyValue };
         table.SetStructure(ReflectionFixture.Create(model));
         await Assert.That(table.GetType().Namespace).IsEqualTo("CP.Collections.Reactive");
         await Assert.That(table.Value("Value", static value => (int)value!)).IsEqualTo(InitialPropertyValue);

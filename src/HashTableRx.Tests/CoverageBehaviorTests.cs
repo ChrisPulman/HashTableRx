@@ -87,7 +87,7 @@ public class CoverageBehaviorTests
     [Test]
     public async Task HashTableExposesCollectionMembersAndDisposesIdempotently()
     {
-        using var table = new HashTable(ImmediateSequencer.Instance);
+        var table = new HashTable(ImmediateSequencer.Instance);
         table.Add("A", 1);
         table.Add("B", PairCount);
         await Assert.That(table.Keys.Length).IsEqualTo(PairCount);
@@ -172,7 +172,7 @@ public class CoverageBehaviorTests
     [Test]
     public async Task AddAfterDisposeDoesNotThrow()
     {
-        using var table = new HashTable(ImmediateSequencer.Instance);
+        var table = new HashTable(ImmediateSequencer.Instance);
         table.Dispose();
         table.Add("A", 1);
         await Assert.That(table.IsDisposed).IsTrue();
@@ -329,24 +329,7 @@ public class CoverageBehaviorTests
     [Test]
     public async Task TwinCatStringArraysAreConvertedOnSetStructure()
     {
-        var model = new TwinCatStringRoot
-        {
-            PropertyStrings = [new()
-            {
-                Value = "P1"
-            }, new()
-            {
-                Value = "P2"
-            }
-
-            ],
-            FieldStrings = [new()
-            {
-                Value = "F1"
-            }
-
-            ],
-        };
+        var model = new TwinCatStringRoot { PropertyStrings = [new() { Value = "P1", }, new() { Value = "P2", }], FieldStrings = [new() { Value = "F1", }], };
         using var table = new HashTableRx(false);
         table.SetStructure(ReflectionFixture.Create(model));
         await Assert.That(table.Value("PropertyStrings", static value => (string[]?)value)).IsEquivalentTo(["P1", "P2"]);
@@ -362,10 +345,7 @@ public class CoverageBehaviorTests
         using var propertyTable = new HashTableRx(false);
         propertyTable.SetStructure(ReflectionFixture.Create(throwingProperty));
         propertyTable["Throwing"] = PairCount;
-        var invalidField = ReflectionFixture.Create(new ReflectionRoot
-        {
-            FieldValue = 1
-        });
+        var invalidField = ReflectionFixture.Create(new ReflectionRoot { FieldValue = 1, });
         using var fieldTable = new HashTableRx(false);
         fieldTable.SetStructure(ReflectionFixture.Create(invalidField));
         fieldTable[nameof(ReflectionRoot.FieldValue)] = "invalid";
@@ -378,10 +358,7 @@ public class CoverageBehaviorTests
     [Test]
     public async Task ReflectionGetStructureLeavesNullNestedObjectsUntouched()
     {
-        var model = new ReflectionRoot
-        {
-            ChildProperty = null!,
-        };
+        var model = new ReflectionRoot { ChildProperty = null!, };
         using var table = new HashTableRx(false);
         table.SetStructure(ReflectionFixture.Create(model));
         var updated = ReflectionFixture.Read<ReflectionRoot>(table.Structure!);
@@ -475,15 +452,7 @@ public class CoverageBehaviorTests
         var writeOnly = ReflectionFixture.CreateWriteOnly();
         using var writeOnlyTable = new HashTableRx(false);
         writeOnlyTable.SetStructure(ReflectionFixture.Create(writeOnly));
-        var noConverter = new TwinCatStringRootWithoutConverter
-        {
-            PropertyStrings = [new()
-            {
-                Value = "P1"
-            }
-
-            ],
-        };
+        var noConverter = new TwinCatStringRootWithoutConverter { PropertyStrings = [new() { Value = "P1", }], };
         using var noConverterTable = new HashTableRx(false);
         noConverterTable.SetStructure(ReflectionFixture.Create(noConverter));
         using var uppercase = new HashTableRx(true);
@@ -505,14 +474,13 @@ public class CoverageBehaviorTests
     [Test]
     public async Task ReflectionExceptionFilterCoversExpectedExceptionTypes()
     {
-        var method = typeof(HashTableRx).GetMethod("IsExpectedReflectionException", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        await Assert.That((bool)method.Invoke(null, [new ArgumentException()])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new InvalidOperationException()])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new MethodAccessException()])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new NotSupportedException()])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new System.Reflection.TargetException()])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new System.Reflection.TargetInvocationException(null)])!).IsTrue();
-        await Assert.That((bool)method.Invoke(null, [new TimeoutException()])!).IsFalse();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new ArgumentException())).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new InvalidOperationException())).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new MethodAccessException())).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new NotSupportedException())).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new System.Reflection.TargetException())).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new System.Reflection.TargetInvocationException(null))).IsTrue();
+        await Assert.That(HashTableRx.IsExpectedReflectionException(new TimeoutException())).IsFalse();
     }
 
     /// <summary>Creates populated property and field branches for reflection round-trip assertions.</summary>
@@ -521,25 +489,14 @@ public class CoverageBehaviorTests
     {
         PropertyValue = InitialPropertyValue,
         Text = "initial",
-        ChildProperty = new()
-        {
-            Flag = true,
-            AmountField = InitialAmount,
-            GrandChildProperty = new() { Code = FirstCode },
-            GrandChildField = new() { Code = SecondCode },
-        },
+        ChildProperty = new() { Flag = true, AmountField = InitialAmount, GrandChildProperty = new() { Code = FirstCode }, GrandChildField = new() { Code = SecondCode }, },
         Numbers = [1, PairCount, TripleCount],
-        ChildField = new()
-        {
-            Flag = false,
-            AmountField = FieldAmount,
-            GrandChildProperty = new() { Code = ThirdCode },
-            GrandChildField = new() { Code = FourthCode },
-        },
+        ChildField = new() { Flag = false, AmountField = FieldAmount, GrandChildProperty = new() { Code = ThirdCode }, GrandChildField = new() { Code = FourthCode }, },
         FieldValue = InitialFieldValue,
     };
 
     /// <summary>Exercises reflection root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("PropertyValue = {PropertyValue}, FieldValue = {FieldValue}")]
     public sealed class ReflectionRoot
     {
         /// <summary>Gets or sets the child field fixture value.</summary>
@@ -562,6 +519,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises reflection child contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Flag = {Flag}, Amount = {AmountField}")]
     public sealed class ReflectionChild
     {
         /// <summary>Gets or sets the amount field fixture value.</summary>
@@ -578,6 +536,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises reflection grand child contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Code = {Code}")]
     public sealed class ReflectionGrandChild
     {
         /// <summary>Gets or sets the code fixture value.</summary>
@@ -585,6 +544,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises read only nested root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Child = {Child}")]
     public sealed class ReadOnlyNestedRoot
     {
         /// <summary>Gets the child fixture value.</summary>
@@ -592,6 +552,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises read only primitive root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Number = {Number}")]
     public sealed class ReadOnlyPrimitiveRoot
     {
         /// <summary>Gets the number fixture value.</summary>
@@ -599,6 +560,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises string_80_wrapper contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Value = {Value}")]
     public sealed class STRING_80_WRAPPER
     {
         /// <summary>Gets or sets the value fixture value.</summary>
@@ -606,6 +568,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises twin cat string root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Fields = {FieldStrings.Length}, Properties = {PropertyStrings.Length}")]
     public sealed class TwinCatStringRoot
     {
         /// <summary>Gets or sets the field strings fixture value.</summary>
@@ -617,10 +580,12 @@ public class CoverageBehaviorTests
         /// <summary>Provides to string array behavior.</summary>
         /// <param name = "values">The values input.</param>
         /// <returns>The requested test value.</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public static string[] ToStringArray(STRING_80_WRAPPER[] values) => Array.ConvertAll(values, static value => value.Value);
     }
 
     /// <summary>Exercises twin cat string root without converter contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Properties = {PropertyStrings.Length}")]
     public sealed class TwinCatStringRootWithoutConverter
     {
         /// <summary>Gets or sets the property strings fixture value.</summary>
@@ -628,6 +593,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises throwing setter root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Value = {Throwing}")]
     public sealed class ThrowingSetterRoot
     {
         /// <summary>Gets or sets the throwing fixture value.</summary>
@@ -639,6 +605,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises throwing getter root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Getter throws")]
     public sealed class ThrowingGetterRoot
     {
         /// <summary>Gets the throwing fixture value.</summary>
@@ -646,6 +613,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises throwing nested field root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Field = {ThrowingField}")]
     public sealed class ThrowingNestedFieldRoot
     {
         /// <summary>Gets or sets the throwing field fixture value.</summary>
@@ -653,6 +621,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises throwing nested property root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Child getter throws")]
     public sealed class ThrowingNestedPropertyRoot
     {
         /// <summary>Gets the child fixture value.</summary>
@@ -660,6 +629,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises throwing nested field contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Getter throws")]
     public sealed class ThrowingNestedField
     {
         /// <summary>Gets the throwing fixture value.</summary>
@@ -667,6 +637,7 @@ public class CoverageBehaviorTests
     }
 
     /// <summary>Exercises indexed root contracts.</summary>
+    [System.Diagnostics.DebuggerDisplay("Value = {Value}")]
     public sealed class IndexedRoot
     {
         /// <summary>Gets or sets the value fixture value.</summary>
@@ -767,6 +738,7 @@ public class CoverageBehaviorTests
         /// <param name = "key">The key input.</param>
         /// <param name = "searchAll">The search all input.</param>
         /// <returns>The requested test value.</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public bool ContainsKey(object key, bool searchAll) => false;
 
         /// <summary>Provides copy to behavior.</summary>
@@ -777,12 +749,14 @@ public class CoverageBehaviorTests
         }
 
         /// <summary>Provides dispose behavior.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public void Dispose()
         {
         }
 
         /// <summary>Provides get enumerator behavior.</summary>
         /// <returns>The requested test value.</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public IEnumerator GetEnumerator() => Array.Empty<object>().GetEnumerator();
 
         /// <summary>Provides set structure behavior.</summary>

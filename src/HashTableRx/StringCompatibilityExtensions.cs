@@ -19,6 +19,7 @@ internal static class StringCompatibilityExtensions
         /// <param name="value">The value to locate.</param>
         /// <param name="comparisonType">The string comparison to use.</param>
         /// <returns><c>true</c> when the value is present; otherwise, <c>false</c>.</returns>
+        /// <exception cref="ArgumentNullException">The source string is null.</exception>
         internal bool Contains(string value, StringComparison comparisonType)
         {
             if (source is null)
