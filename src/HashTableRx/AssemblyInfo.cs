@@ -2,4 +2,11 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 [assembly: CLSCompliant(false)]
+#if REACTIVE_SHIM
+[assembly: InternalsVisibleTo("HashTableRx.Reactive.Tests")]
+#else
+[assembly: InternalsVisibleTo("HashTableRx.Tests")]
+#endif

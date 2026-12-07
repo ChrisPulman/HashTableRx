@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <RoslynAnalyzersVersion>5.5.4</RoslynAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -8,19 +9,19 @@
     <PackageVersion Include="CP.Nuke.BuildTools" Version="3.0.2" />
     <PackageVersion Include="Microsoft.Build" Version="18.10.1" />
     <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.10.1" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.404" />
-    <PackageVersion Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" Version="18.7.37220.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+    <PackageVersion Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" Version="18.13.37903.2" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="NuGet.Packaging" Version="7.9.0" />
     <PackageVersion Include="Nuke.Common" Version="10.1.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
-    <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="9.0.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.1" />
+    <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="10.4.1" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="StyleSharp.Analyzers" Version="5.1.2" />
-    <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.1.2" />
-    <PackageVersion Include="SecuritySharp.Analyzers" Version="5.1.2" />
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.12" />
-    <PackageVersion Include="TUnit" Version="1.73.19" />
+    <PackageVersion Include="StyleSharp.Analyzers" Version="$(RoslynAnalyzersVersion)" />
+    <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyzersVersion)" />
+    <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyzersVersion)" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
   </ItemGroup>
 </Project>

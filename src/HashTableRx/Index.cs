@@ -13,6 +13,7 @@ internal readonly struct Index : IEquatable<Index>
     /// <summary>Initializes a new instance of the <see cref="Index"/> struct.</summary>
     /// <param name="value">The index value.</param>
     /// <param name="fromEnd">A value indicating whether the index is from the end of the collection.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
     public Index(int value, bool fromEnd = false)
     {
         if (value < 0)

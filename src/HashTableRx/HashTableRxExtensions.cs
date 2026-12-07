@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVE_SHIM
 namespace CP.Collections.Reactive;
 #else
@@ -20,6 +22,7 @@ public static class HashTableRxExtensions
         /// <param name="variable">The dotted variable path.</param>
         /// <param name="converter">Converts each matching raw value to the observed type.</param>
         /// <returns>An observable sequence of matching values.</returns>
+        /// <exception cref="ArgumentNullException">The table or converter is null.</exception>
         public IObservable<T?> Observe<T>(string variable, Func<object?, T?> converter)
         {
 #if NET6_0_OR_GREATER
@@ -50,6 +53,7 @@ public static class HashTableRxExtensions
         /// <param name="variable">The dotted variable path.</param>
         /// <param name="converter">Converts the raw value to the expected type.</param>
         /// <returns>The current value, or the default value when the path is missing or incompatible.</returns>
+        /// <exception cref="ArgumentNullException">The converter is null.</exception>
         public T? Value<T>(string? variable, Func<object?, T?> converter)
         {
 #if NET6_0_OR_GREATER
@@ -88,6 +92,8 @@ public static class HashTableRxExtensions
         /// <param name="variable">The dotted variable path.</param>
         /// <param name="value">The value to set.</param>
         /// <returns><c>true</c> when the value was set; otherwise, <c>false</c>.</returns>
+        /// <exception cref="InvalidVariableException">The variable is null or does not exist.</exception>
+        /// <exception cref="InvalidCastException">The value type does not match the stored value type.</exception>
         public bool Value<T>(string? variable, T? value)
         {
             if (table is null)
@@ -155,13 +161,14 @@ public static class HashTableRxExtensions
 
         /// <summary>Determines whether the type can be treated as a primitive leaf value.</summary>
         /// <returns><c>true</c> when the type is a primitive leaf value; otherwise, <c>false</c>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsPrimativeArray() => type.IsPrimitiveArray();
 
         /// <summary>Determines whether the type is a TwinCAT string wrapper array.</summary>
         /// <returns><c>true</c> when the type is a TwinCAT string wrapper array; otherwise, <c>false</c>.</returns>
         public bool IsTwinCATStringArray() =>
-            type?.IsArray == true &&
-            type.Name.Contains("STRING_", StringComparison.Ordinal) &&
-            type.Name.Contains("_WRAPPER", StringComparison.Ordinal);
+            type?.IsArray == true
+            && type.Name.Contains("STRING_", StringComparison.Ordinal)
+            && type.Name.Contains("_WRAPPER", StringComparison.Ordinal);
     }
 }

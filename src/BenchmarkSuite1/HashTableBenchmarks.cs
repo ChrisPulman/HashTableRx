@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 using CP.Collections;
 
@@ -9,6 +11,7 @@ namespace Benchmarks;
 
 /// <summary>Benchmarks read and write operations on <see cref="HashTable"/>.</summary>
 [MemoryDiagnoser]
+[DebuggerDisplay("Keys = {N}, Index = {_idx}")]
 public class HashTableBenchmarks : IDisposable
 {
     /// <summary>Stores the table instance under test.</summary>
@@ -46,6 +49,7 @@ public class HashTableBenchmarks : IDisposable
 
     /// <summary>Disposes the table after the benchmark run completes.</summary>
     [GlobalCleanup]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Cleanup() => Dispose();
 
     /// <summary>Reads a value via the indexer for a rotating key.</summary>

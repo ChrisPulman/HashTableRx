@@ -65,7 +65,6 @@ public class HashTableRxTest
         disposables.Add(table.Observe(CasingTemperaturePVValuePath, static value => (float)value!).Subscribe(new TestObserver<float>(x => floatResult = x)));
         table[CasingTemperaturePVValuePath] = 1.0F;
         await Assert.That(floatResult).IsEqualTo(1.0F);
-        disposables.Dispose();
     }
 
     /// <summary>Verifies that value conversion returns the stored calibration and temperature values.</summary>
