@@ -22,6 +22,6 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyzersVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyzersVersion)" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
-    <PackageVersion Include="TUnit" Version="1.90.6" />
+    <PackageVersion Include="TUnit" Version="1.92.0" />
   </ItemGroup>
 </Project>
